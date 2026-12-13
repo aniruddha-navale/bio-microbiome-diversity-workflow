@@ -1,0 +1,104 @@
+"""Reproducible microbiome diversity workflow.
+
+Run from the repository root:
+    snakemake --cores 2
+"""
+
+import urllib.request
+
+configfile: "config/config.yaml"
+
+RES = "results"
+
+
+rule all:
+    input:
+        f"{RES}/report.md",
+
+
+rule download:
+    """Fetch the public OTU table and sample mapping file."""
+    output:
+        otu_table="data/raw/otu_table.txt.gz",
+        mapping="data/raw/mapping.txt",
+    log:
+        "logs/download.log",
+    run:
+        urllib.request.urlretrieve(config["data"]["otu_table_url"], output.otu_table)
+        urllib.request.urlretrieve(config["data"]["mapping_url"], output.mapping)
+        with open(log[0], "w") as fh:
+            fh.write("Downloaded input data\n")
+
+
+rule prepare:
+    """Parse inputs and apply quality control filters."""
+    input:
+        otu_table=rules.download.output.otu_table,
+        mapping=rules.download.output.mapping,
+    output:
+        counts=f"{RES}/tables/counts_qc.tsv",
+        taxonomy=f"{RES}/tables/taxonomy.tsv",
+        metadata=f"{RES}/tables/metadata.tsv",
+        qc_summary=f"{RES}/tables/qc_summary.tsv",
+    script:
+        "scripts/prepare_data.py"
+
+
+rule rarefy:
+    input:
+        counts=rules.prepare.output.counts,
+    output:
+        counts=f"{RES}/tables/counts_rarefied.tsv",
+    script:
+        "scripts/rarefy.py"
+
+
+rule alpha_diversity:
+    input:
+        counts=rules.rarefy.output.counts,
+        metadata=rules.prepare.output.metadata,
+    output:
+        table=f"{RES}/tables/alpha_diversity.tsv",
+        stats=f"{RES}/stats/alpha_kruskal.json",
+        figure=f"{RES}/figures/alpha_shannon.png",
+    script:
+        "scripts/alpha_diversity.py"
+
+
+rule beta_diversity:
+    input:
+        counts=rules.rarefy.output.counts,
+        metadata=rules.prepare.output.metadata,
+    output:
+        distances=f"{RES}/tables/braycurtis_distances.tsv",
+        coords=f"{RES}/tables/pcoa_coordinates.tsv",
+        stats=f"{RES}/stats/permanova.json",
+        figure=f"{RES}/figures/pcoa_braycurtis.png",
+    script:
+        "scripts/beta_diversity.py"
+
+
+rule taxa_composition:
+    input:
+        counts=rules.rarefy.output.counts,
+        taxonomy=rules.prepare.output.taxonomy,
+        metadata=rules.prepare.output.metadata,
+    output:
+        table=f"{RES}/tables/phylum_by_group.tsv",
+        figure=f"{RES}/figures/taxa_phylum.png",
+    script:
+        "scripts/taxa_composition.py"
+
+
+rule report:
+    input:
+        qc_summary=rules.prepare.output.qc_summary,
+        rarefied=rules.rarefy.output.counts,
+        alpha=rules.alpha_diversity.output.table,
+        alpha_stats=rules.alpha_diversity.output.stats,
+        beta_stats=rules.beta_diversity.output.stats,
+        taxa=rules.taxa_composition.output.figure,
+    output:
+        report=f"{RES}/report.md",
+    script:
+        "scripts/report.py"
