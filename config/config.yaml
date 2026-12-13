@@ -1,0 +1,20 @@
+# Input data: the GlobalPatterns study (Caporaso et al. 2011, PNAS),
+# as distributed with the phyloseq R package. A 500-OTU random subset
+# of the full table is used so the workflow runs in under a minute.
+data:
+  otu_table_url: "https://raw.githubusercontent.com/joey711/phyloseq/master/inst/extdata/GP_otu_table_rand_short.txt.gz"
+  mapping_url: "https://raw.githubusercontent.com/joey711/phyloseq/master/inst/extdata/master_map.txt"
+
+# Metadata column used to group samples in plots and statistical tests.
+group_column: "SampleType"
+
+qc:
+  min_feature_count: 2     # drop OTUs with fewer reads than this across all samples
+  min_sample_reads: 2000   # drop samples with fewer reads than this
+
+rarefaction:
+  depth: "auto"            # "auto" = smallest sample depth after QC, or an integer
+
+top_phyla: 8
+permutations: 999
+seed: 42
