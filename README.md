@@ -1,6 +1,6 @@
 # Microbiome Diversity Workflow
 
-[![CI](https://github.com/aniruddha-navale/microbiome-diversity-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/aniruddha-navale/microbiome-diversity-workflow/actions/workflows/ci.yml)
+[![CI](https://github.com/aniruddha-navale/bio-microbiome-diversity-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/aniruddha-navale/bio-microbiome-diversity-workflow/actions/workflows/ci.yml)
 
 A reproducible Snakemake workflow that takes a 16S rRNA OTU table and sample metadata and produces quality control summaries, alpha and beta diversity, ordination, statistical tests, taxonomic composition and a short report. Every step is scripted, the analysis code is unit tested, and the whole pipeline runs in a container and in continuous integration.
 
