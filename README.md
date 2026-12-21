@@ -86,7 +86,7 @@ Files as distributed with the phyloseq R package: McMurdie, P. J. and Holmes, S.
 
 ## Author
 
-Aniruddha Navale, MSc Space Technologies and Business, University of Luxembourg. Built in December 2026.
+Anirudha Navale, MSc Space Technologies and Business, University of Luxembourg. Built in December 2026.
 
 ## License
 
